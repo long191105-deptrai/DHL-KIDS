@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>DHL KIDS - Thời Trang Trẻ Em</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"/>
+
+    <style>
+        :root { --accent: #3498db; --success: #2ecc71; --dark: #2c3e50; --bg-color: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-color); overflow-x: hidden; }
+
+        /* HEADER & LOGO */
+        .navbar-brand img { height: 50px; width: 50px; object-fit: cover; border-radius: 12px; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .brand-text {
+            font-family: 'Arial Black', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--accent), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        .search-container { flex-grow: 1; max-width: 400px; }
+        .nav-link { font-weight: 600; color: var(--dark) !important; transition: 0.3s; padding: 0.5rem 0.8rem !important; }
+        .nav-link:hover { color: var(--accent) !important; transform: translateY(-1px); }
+        .cart-badge { font-size: 0.7rem; top: -8px; right: -12px; padding: 4px 7px; border: 2px solid #fff; }
+
+        /* BANNER */
+        .banner-slider img { height: 500px; object-fit: cover; border-radius: 25px; }
+
+        /* SECTION TITLES */
+        .section-title { font-weight: 800; text-align: center; margin: 60px 0 30px; text-transform: uppercase; letter-spacing: 1px; position: relative; }
+        .section-title::after { content: ''; width: 50px; height: 4px; background: linear-gradient(to right, var(--accent), var(--success)); position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); border-radius: 2px; }
+
+        /* PRODUCT CARDS */
+        .new-arrival-card { border: none; border-radius: 20px; overflow: hidden; transition: 0.4s; background: #fff; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .new-arrival-card:hover { transform: translateY(-10px); box-shadow: 0 15px 35px rgba(0,0,0,0.12); }
+        .new-arrival-card img { height: 280px; object-fit: cover; width: 100%; }
+        .product-link { text-decoration: none; color: inherit; transition: 0.2s; }
+        .product-link:hover { color: var(--accent); }
+
+        /* SLIDER ITEMS */
+        .collection-slider .item { outline: none; padding: 15px; }
+        .best-seller-img { height: 220px; object-fit: contain; background: #f8f9fa; border-radius: 15px; padding: 10px; transition: 0.5s; }
+        .best-seller-img:hover { transform: scale(1.08); }
+
+        footer { background: var(--dark); color: #ecf0f1; padding: 60px 0 20px; margin-top: 80px; border-radius: 50px 50px 0 0; }
+        footer h6 { color: var(--accent); font-weight: 700; margin-bottom: 20px; }
+
+        /* --- TOAST NOTIFICATION CSS --- */
+        #toast-container { position: fixed; top: 25px; right: 25px; z-index: 9999; }
+        .toast-custom {
+            background: white;
+            color: #2c3e50;
+            min-width: 300px;
+            padding: 16px 20px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            border-left: 6px solid var(--success);
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .toast-custom.show { transform: translateX(0); }
+        .toast-custom i { font-size: 24px; margin-right: 15px; color: var(--success); }
+        .toast-content strong { display: block; color: var(--dark); font-size: 1rem; }
+        .toast-content span { font-size: 0.85rem; color: #666; }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<nav th:replace="~{layout :: header}"></nav>
+
+<div class="container mt-4">
+    <div class="banner-slider mb-5 shadow-sm">
+        <div><img src="https://gitikids.vn/wp-content/uploads/2026/03/banner-flashsale-desktop.webp" class="w-100" alt="Banner 1"></div>
+        <div><img src="https://www.anakids.com.vn/thumbs/1366x623x1/upload/photo/banner-2-67470.png" class="w-100" alt="Banner 2"></div>
+        <div><img src="https://shoponline24h.net/wp-content/uploads/2023/06/banner3.jpg" class="w-100" alt="Banner 3"></div>
+    </div>
+
+    <h2 class="section-title">✨ Mặt hàng mới về ✨</h2>
+    <div class="row row-cols-1 row-cols-md-4 g-4 mb-5">
+        <div class="col" th:each="p : ${products}">
+            <div class="card new-arrival-card h-100">
+                <a th:href="@{/product/{id}(id=${p.id})}">
+                    <img th:src="${p.image != null ? p.image : 'https://via.placeholder.com/400'}" th:alt="${p.name}">
+                </a>
+                <div class="card-body text-center">
+                    <a th:href="@{/product/{id}(id=${p.id})}" class="product-link">
+                        <h6 class="fw-bold text-truncate" th:text="${p.name}">Tên sản phẩm</h6>
+                    </a>
+                    <p class="text-danger fw-bold mb-2" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></p>
+                    <a th:href="@{/cart/add/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary rounded-pill w-100">
+                        <i class="fas fa-cart-plus me-1"></i> Thêm vào giỏ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">🔥 Quần áo bán chạy nhất 🔥</h2>
+    <div class="collection-slider mb-5">
+        <div class="item" th:each="p : ${bestSellers}">
+            <div class="text-center p-2">
+                <a th:href="@{/product/{id}(id=${p.id})}">
+                    <img th:src="${p.image}" class="best-seller-img w-100 shadow-sm" th:alt="${p.name}">
+                </a>
+                <h6 class="mt-3 fw-bold text-truncate" style="font-size: 0.9rem;" th:text="${p.name}"></h6>
+                <p class="text-danger small fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container text-center text-md-start">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h6>LIÊN HỆ DHL KIDS</h6>
+                <p><i class="fas fa-map-marker-alt me-2 text-info"></i> 123 Fashion St, Quận 1, TP.HCM</p>
+                <p><i class="fas fa-phone me-2 text-info"></i> Hotline: 1900 8888</p>
+            </div>
+            <div class="col-md-4">
+                <h6>SẢN PHẨM NỔI BẬT</h6>
+                <ul class="list-unstyled opacity-75">
+                    <li>Đồ sơ sinh cao cấp</li>
+                    <li>Váy công chúa dự tiệc</li>
+                    <li>Thời trang Organic cho bé</li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6>DỊCH VỤ TẬN TÂM</h6>
+                <ul class="list-unstyled opacity-75">
+                    <li>Bảo hành sản phẩm 12 tháng</li>
+                    <li>Đổi trả miễn phí trong 7 ngày</li>
+                    <li>Giao hàng hỏa tốc nội thành</li>
+                </ul>
+            </div>
+        </div>
+        <hr class="mt-5 opacity-25">
+        <p class="text-center mb-0 opacity-50">© 2026 DHL KIDS - Nâng niu bước chân bé thơ</p>
+    </div>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+<script>
+    // Hàm hiển thị Toast
+    function showToast(message, icon = 'fa-check-circle') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = 'toast-custom';
+        toast.innerHTML = `
+            <i class="fas ${icon}"></i>
+            <div class="toast-content">
+                <strong>Thông báo hệ thống</strong>
+                <span>${message}</span>
+            </div>
+        `;
+        container.appendChild(toast);
+
+        // Hiệu ứng hiện ra
+        setTimeout(() => toast.classList.add('show'), 100);
+
+        // Tự biến mất và xóa khỏi DOM
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 500);
+        }, 5000);
+    }
+
+    $(document).ready(function(){
+        // Slider config
+        $('.banner-slider').slick({ autoplay: true, autoplaySpeed: 3000, fade: true, arrows: false, dots: true });
+        $('.collection-slider').slick({
+            slidesToShow: 5, slidesToScroll: 1, autoplay: true, autoplaySpeed: 2000, infinite: true, arrows: true,
+            responsive: [ { breakpoint: 992, settings: { slidesToShow: 3 } }, { breakpoint: 576, settings: { slidesToShow: 2 } } ]
+        });
+
+        // Xử lý thông báo từ URL
+        const urlParams = new URLSearchParams(window.location.search);
+        let hasNotification = false;
+
+        if (urlParams.has('orderSuccess')) {
+            showToast('Đặt hàng thành công! Cảm ơn bà đã tin dùng DHL KIDS.');
+            hasNotification = true;
+        }
+        if (urlParams.has('addSuccess')) {
+            showToast('Đã thêm sản phẩm vào giỏ hàng!', 'fa-cart-plus');
+            hasNotification = true;
+        }
+
+        // QUAN TRỌNG: Xóa tham số trên URL ngay lập tức để không hiện lại khi F5
+        if (hasNotification) {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+    });
+</script>
+</body>
+</html>

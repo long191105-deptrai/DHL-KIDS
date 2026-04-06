@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - DHL KIDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+
+        /* SIDEBAR */
+        .sidebar { height: 100vh; background: #2c3e50; color: white; position: fixed; width: 260px; padding-top: 20px; z-index: 100; }
+        .sidebar-brand { font-size: 1.8rem; font-weight: 900; color: #3498db; text-align: center; margin-bottom: 30px; letter-spacing: 2px; }
+        .sidebar a { text-decoration: none; color: #ecf0f1; display: block; padding: 15px 25px; font-size: 1.1rem; transition: 0.3s; border-left: 4px solid transparent; }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; border-left: 4px solid #3498db; color: #3498db; }
+        .sidebar a i { width: 30px; }
+
+        /* VÙNG NỘI DUNG CHÍNH */
+        .main-content { margin-left: 260px; padding: 30px; min-height: 100vh; }
+
+        /* THẺ THỐNG KÊ (STAT CARDS) */
+        .stat-card { border-radius: 15px; border: none; color: white; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: 0.3s; height: 100%; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card h3 { font-weight: 800; font-size: 1.8rem; margin: 10px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .bg-gradient-1 { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); }
+        .bg-gradient-2 { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .bg-gradient-3 { background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); }
+        .bg-gradient-4 { background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%); }
+
+        .chart-container { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">DHL KIDS <br><span style="font-size: 1rem; color: #fff;">Admin Panel</span></div>
+    <a href="/admin" class="active"><i class="fas fa-chart-pie"></i> Bảng điều khiển</a>
+    <a href="/admin/products"><i class="fas fa-tshirt"></i> Quản lý Sản phẩm</a>
+    <a href="/admin/orders"><i class="fas fa-shopping-cart"></i> Quản lý Đơn hàng</a>
+    <a href="/admin/users"><i class="fas fa-users"></i> Khách hàng</a>
+    <a href="/admin/coupons"><i class="fas fa-ticket-alt"></i> Mã giảm giá</a>
+    <hr class="text-white opacity-25 mx-3">
+    <a href="/" target="_blank"><i class="fas fa-external-link-alt"></i> Xem Website</a>
+    <a href="/admin/logout" class="text-danger"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+</div>
+
+<div class="main-content">
+    <h2 class="fw-bold mb-4 text-dark">Tổng Quan Hệ Thống</h2>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-1">
+                <h6><i class="fas fa-wallet me-2"></i>DOANH THU TỔNG</h6>
+                <h3 th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3>
+                <small class="text-white-50">Dữ liệu từ Database</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-2">
+                <h6><i class="fas fa-box-open me-2"></i>TỔNG ĐƠN HÀNG</h6>
+                <h3 th:text="${totalOrders}">0</h3>
+                <small class="text-white-50" th:text="${pendingOrders} + ' đơn chờ xử lý'">0 đơn chờ xử lý</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-3">
+                <h6><i class="fas fa-tshirt me-2"></i>SẢN PHẨM</h6>
+                <h3 th:text="${totalProducts}">0</h3>
+                <small class="text-white-50">Đang kinh doanh</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-4">
+                <h6><i class="fas fa-users me-2"></i>KHÁCH HÀNG</h6>
+                <h3 th:text="${totalUsers}">0</h3>
+                <small class="text-white-50">Tài khoản đăng ký</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <h5 class="fw-bold mb-4 text-muted"><i class="fas fa-chart-line me-2"></i>Thống kê Doanh thu thực tế</h5>
+        <canvas id="revenueChart" style="max-height: 350px; width: 100%;"></canvas>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script th:inline="javascript">
+    // Lấy dữ liệu từ Java truyền sang qua Thymeleaf
+    const totalRevenue = [[${totalRevenue}]];
+
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Hiện tại'],
+            datasets: [{
+                label: 'Doanh thu hệ thống (đ)',
+                data: [totalRevenue],
+                backgroundColor: 'rgba(52, 152, 219, 0.5)',
+                borderColor: '#3498db',
+                borderWidth: 2,
+                borderRadius: 10,
+                barThickness: 100
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value.toLocaleString('vi-VN') + ' đ';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Thêm / Sửa Sản Phẩm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
+        .admin-card { border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); border: none; overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #1e90ff 0%, #007bff 100%); padding: 25px; }
+        .form-control, .form-select { border-radius: 12px; padding: 12px 18px; border: 1px solid #dee2e6; }
+        .form-control:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,.1); }
+        .btn-add { border-radius: 12px; padding: 15px; font-weight: bold; font-size: 1.1rem; transition: 0.3s; }
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,123,255,0.3); }
+        .preview-text { font-size: 0.85rem; color: #6c757d; margin-top: 8px; display: block; }
+        .form-check-input:checked { background-color: #007bff; border-color: #007bff; }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card admin-card mb-5">
+                <div class="card-header text-white text-center">
+                    <h3 class="mb-0 fw-bold"><i class="fas fa-edit me-2"></i>THÊM / SỬA SẢN PHẨM</h3>
+                    <p class="mb-0 mt-2 opacity-75">Cập nhật kho hàng DHL KIDS</p>
+                </div>
+
+                <div class="card-body p-5">
+                    <div th:if="${param.success}" class="alert alert-success text-center fw-bold rounded-4 border-0 shadow-sm mb-4">
+                        <i class="fas fa-check-circle me-2"></i> Đã lưu thay đổi thành công!
+                    </div>
+
+                    <form action="/admin/add" method="POST" th:object="${product}" enctype="multipart/form-data">
+                        <input type="hidden" th:field="*{id}">
+                        <input type="hidden" th:field="*{image}">
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold"><i class="fas fa-tag me-2 text-primary"></i>Tên sản phẩm:</label>
+                            <input type="text" class="form-control" th:field="*{name}" placeholder="VD: Bộ bé trai ngắn Animo Easy" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold"><i class="fas fa-money-bill-wave me-2 text-success"></i>Giá bán (VNĐ):</label>
+                                <input type="number" class="form-control" th:field="*{price}" placeholder="118150" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold"><i class="fas fa-cubes me-2 text-secondary"></i>Số lượng tồn:</label>
+                                <input type="number" class="form-control" th:field="*{stockQuantity}" placeholder="100">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold"><i class="fas fa-image me-2 text-info"></i>Hình ảnh sản phẩm:</label>
+                            <input type="file" class="form-control" name="imageFile" accept="image/*">
+                            <span class="preview-text">Chấp nhận mọi định dạng (WebP, JPG, PNG...). Giữ nguyên nền gốc.</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold"><i class="fas fa-list me-2 text-warning"></i>Thuộc danh mục:</label>
+                            <select class="form-select fw-semibold" th:field="*{categoryId}">
+                                <option value="1">Thời trang bé trai</option>
+                                <option value="2">Thời trang bé gái</option>
+                                <option value="3">Phụ kiện & Đồ chơi</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold"><i class="fas fa-align-left me-2 text-muted"></i>Mô tả chi tiết:</label>
+                            <textarea class="form-control" th:field="*{description}" rows="3" placeholder="Nhập mô tả về chất liệu, kiểu dáng..."></textarea>
+                        </div>
+
+                        <div class="row p-3 mb-5 bg-light rounded-4 border border-dashed">
+                            <div class="col-md-6 mb-2">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" th:field="*{isNewArrival}" id="checkNew">
+                                    <label class="form-check-label fw-bold text-dark" for="checkNew">✨ Hiện ở "Mới về"</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" th:field="*{isBestSeller}" id="checkBest">
+                                    <label class="form-check-label fw-bold text-dark" for="checkBest">🔥 Hiện ở "Bán chạy"</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 btn-add shadow-sm">
+                            <i class="fas fa-save me-2"></i>HOÀN TẤT VÀ LƯU LẠI
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-2 mb-5">
+                <a href="/admin/products" class="btn btn-link text-decoration-none text-muted fw-bold shadow-none">
+                    <i class="fas fa-chevron-left me-2"></i> Quay lại quản lý sản phẩm
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

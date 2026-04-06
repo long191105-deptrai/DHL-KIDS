@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Mã giảm giá - DHL KIDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+
+        /* SIDEBAR (Copy chuẩn từ Dashboard) */
+        .sidebar { height: 100vh; background: #2c3e50; color: white; position: fixed; width: 260px; padding-top: 20px; z-index: 100; }
+        .sidebar-brand { font-size: 1.8rem; font-weight: 900; color: #3498db; text-align: center; margin-bottom: 30px; letter-spacing: 2px; }
+        .sidebar a { text-decoration: none; color: #ecf0f1; display: block; padding: 15px 25px; font-size: 1.1rem; transition: 0.3s; border-left: 4px solid transparent; }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; border-left: 4px solid #3498db; color: #3498db; }
+        .sidebar a i { width: 30px; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; padding: 30px; min-height: 100vh; }
+        .table-container { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        /* Badge cho mã code */
+        .coupon-code { background: #e3f2fd; color: #0d47a1; font-weight: 800; padding: 5px 12px; border-radius: 8px; border: 1px dashed #0d47a1; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">DHL KIDS <br><span style="font-size: 1rem; color: #fff;">Admin Panel</span></div>
+    <a href="/admin"><i class="fas fa-chart-pie"></i> Bảng điều khiển</a>
+    <a href="/admin/products"><i class="fas fa-tshirt"></i> Quản lý Sản phẩm</a>
+    <a href="/admin/orders"><i class="fas fa-shopping-cart"></i> Quản lý Đơn hàng</a>
+    <a href="/admin/users"><i class="fas fa-users"></i> Khách hàng</a>
+    <a href="/admin/coupons" class="active"><i class="fas fa-ticket-alt"></i> Mã giảm giá</a>
+    <hr class="text-white opacity-25 mx-3">
+    <a href="/" target="_blank"><i class="fas fa-external-link-alt"></i> Xem Website</a>
+    <a href="/admin/logout" class="text-danger"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+</div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark">Quản lý Mã giảm giá</h2>
+        <button class="btn btn-primary rounded-pill px-4 shadow" data-bs-toggle="modal" data-bs-target="#addCouponModal">
+            <i class="fas fa-plus-circle me-2"></i>Tạo mã mới
+        </button>
+    </div>
+
+    <div class="table-container">
+        <div th:if="${#lists.isEmpty(coupons)}" class="text-center py-5 text-muted">
+            <i class="fas fa-ticket-alt fa-3x mb-3 opacity-25"></i>
+            <h5>Chưa có mã giảm giá nào được tạo.</h5>
+        </div>
+
+        <table th:unless="${#lists.isEmpty(coupons)}" class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Mã Code</th>
+                <th>Mức giảm</th>
+                <th>Đơn tối thiểu</th>
+                <th>Ngày hết hạn</th>
+                <th class="text-center">Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${coupons}">
+                <td><span class="coupon-code" th:text="${c.code}">GIAM10</span></td>
+                <td class="text-success fw-bold" th:text="${#numbers.formatDecimal(c.discountValue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td th:text="${#numbers.formatDecimal(c.minOrderValue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td th:text="${c.expiryDate}">2026-12-31</td>
+                <td class="text-center">
+                    <a th:href="@{/admin/coupons/delete/{id}(id=${c.id})}"
+                       class="btn btn-sm btn-outline-danger border-0"
+                       onclick="return confirm('Bạn có chắc muốn xóa mã này?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addCouponModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form th:action="@{/admin/coupons/add}" method="POST" class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-primary">TẠO MÃ GIẢM GIÁ MỚI</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Mã Code (Ví dụ: DHL20):</label>
+                    <input type="text" name="code" class="form-control rounded-3" placeholder="Nhập mã viết liền không dấu" required>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Số tiền giảm (đ):</label>
+                        <input type="number" name="discountValue" class="form-control rounded-3" placeholder="50000" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Đơn tối thiểu (đ):</label>
+                        <input type="number" name="minOrderValue" class="form-control rounded-3" value="0">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Ngày hết hạn:</label>
+                    <input type="date" name="expiryDate" class="form-control rounded-3" required>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold">LƯU MÃ GIẢM GIÁ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

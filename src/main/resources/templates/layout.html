@@ -1,0 +1,67 @@
+<nav th:fragment="header" class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm py-3">
+    <div class="container d-flex align-items-center justify-content-between">
+
+        <a class="navbar-brand d-flex align-items-center me-0" href="/">
+            <img th:src="@{/images/logo.png}" alt="Logo" style="height: 50px; width: 50px; object-fit: cover; border-radius: 12px; margin-right: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <span class="brand-text" style="font-family: 'Arial Black', sans-serif; font-size: 1.8rem; font-weight: 900; background: linear-gradient(45deg, #3498db, #2ecc71); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase;">DHL KIDS</span>
+        </a>
+
+        <div class="search-container d-none d-lg-block mx-4" style="flex-grow: 1; max-width: 400px;">
+            <form action="/search" method="GET" class="input-group">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control rounded-pill-start border-2 border-end-0" placeholder="Tìm đồ xinh cho bé...">
+                <button type="submit" class="btn btn-outline-primary border-2 rounded-pill-end px-4 border-start-0" style="z-index: 0;">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <a class="nav-link fw-bold text-dark" href="/">Trang chủ</a>
+
+            <div class="dropdown d-none d-md-block">
+                <a class="nav-link dropdown-toggle fw-bold text-dark" href="#" data-bs-toggle="dropdown">
+                    Sản phẩm
+                </a>
+                <ul class="dropdown-menu border-0 shadow-lg mt-3">
+                    <li><a class="dropdown-item py-2" href="/category/1"><i class="fas fa-child me-2 text-primary"></i>Thời trang bé trai</a></li>
+                    <li><a class="dropdown-item py-2" href="/category/2"><i class="fas fa-child-dress me-2 text-danger"></i>Thời trang bé gái</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item py-2" href="/category/3"><i class="fas fa-hat-wizard me-2 text-warning"></i>Phụ kiện & Đồ chơi</a></li>
+                </ul>
+            </div>
+
+            <a class="nav-link position-relative mx-2" href="/cart">
+                <i class="fas fa-shopping-bag fa-lg text-dark"></i>
+                <span class="position-absolute badge rounded-pill bg-danger"
+                      style="top: -8px; right: -12px; font-size: 0.7rem; padding: 4px 6px; border: 2px solid #fff;"
+                      th:text="${session.cartSize != null ? session.cartSize : 0}">0</span>
+            </a>
+
+            <div class="dropdown">
+                <a class="nav-link p-0 d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                         style="width: 42px; height: 42px; border: 2px solid #f8f9fa;">
+                        <i class="fas fa-user text-primary"></i>
+                    </div>
+                    <span th:if="${session.user != null}" class="ms-2 small fw-bold text-dark d-none d-lg-inline" th:text="${session.user.fullName}"></span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-3">
+                    <li th:if="${session.user == null}">
+                        <a class="dropdown-item py-2" href="/auth"><i class="fas fa-sign-in-alt me-2"></i>Đăng nhập</a>
+                    </li>
+
+                    <li th:if="${session.user != null}">
+                        <a class="dropdown-item py-2" href="/profile"><i class="fas fa-user-circle me-2"></i>Hồ sơ cá nhân</a>
+                    </li>
+                    <li th:if="${session.user != null && session.user.role == 'ADMIN'}">
+                        <a class="dropdown-item py-2 fw-bold text-info" href="/admin"><i class="fas fa-user-shield me-2"></i>Quản trị hệ thống</a>
+                    </li>
+                    <li th:if="${session.user != null}"><hr class="dropdown-divider"></li>
+                    <li th:if="${session.user != null}">
+                        <a class="dropdown-item text-danger py-2" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản Lý Tài Khoản - DHL KIDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+        /* SIDEBAR */
+        .sidebar { height: 100vh; background: #2c3e50; color: white; position: fixed; width: 260px; padding-top: 20px; z-index: 100; }
+        .sidebar-brand { font-size: 1.8rem; font-weight: 900; color: #3498db; text-align: center; margin-bottom: 30px; letter-spacing: 2px; }
+        .sidebar a { text-decoration: none; color: #ecf0f1; display: block; padding: 15px 25px; font-size: 1.1rem; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; border-left: 4px solid #3498db; color: #3498db; }
+        .sidebar a i { width: 30px; }
+        .main-content { margin-left: 260px; padding: 30px; }
+
+        /* BẢNG DỮ LIỆU */
+        .table-responsive { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .badge-role { font-size: 0.85rem; padding: 6px 12px; letter-spacing: 0.5px; }
+        .btn-action { font-weight: 600; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">DHL KIDS</div>
+    <a href="/admin"><i class="fas fa-chart-pie"></i> Bảng điều khiển</a>
+    <a href="/admin/products"><i class="fas fa-tshirt"></i> Quản lý Sản phẩm</a>
+    <a href="/admin/orders"><i class="fas fa-shopping-cart"></i> Quản lý Đơn hàng</a>
+    <a href="/admin/users" class="active"><i class="fas fa-users"></i> Quản lý Tài khoản</a>
+    <a href="/admin/coupons"><i class="fas fa-ticket-alt"></i> Mã giảm giá</a>
+    <hr class="text-white opacity-25 mx-3">
+    <a href="/" target="_blank"><i class="fas fa-external-link-alt"></i> Xem Website</a>
+    <a href="/admin/logout" class="text-danger"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+</div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark"><i class="fas fa-users-cog me-2 text-primary"></i>Danh Sách Tài Khoản</h2>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+        <i class="fas fa-check-circle me-2"></i> Cập nhật quyền tài khoản thành công!
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${param.deleted}" class="alert alert-warning alert-dismissible fade show shadow-sm border-0" role="alert">
+        <i class="fas fa-trash-alt me-2"></i> Đã xóa tài khoản khỏi hệ thống!
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${param.error != null && param.error[0] == 'self_demote'}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i> <strong>Lỗi bảo mật:</strong> Bà không thể tự tước quyền Admin của chính mình!
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${param.error != null && param.error[0] == 'self_delete'}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i> <strong>Lỗi bảo mật:</strong> Bà không thể tự xóa tài khoản đang đăng nhập!
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th class="text-center">ID</th>
+                <th>Họ và Tên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th class="text-center">Phân quyền</th>
+                <th class="text-center">Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td class="fw-bold text-muted text-center" th:text="${u.id}"></td>
+
+                <td>
+                    <div class="fw-bold text-dark" th:text="${u.fullName}"></div>
+                    <small class="text-success" th:if="${session.user != null && session.user.id == u.id}">(Tài khoản của bà)</small>
+                </td>
+
+                <td class="text-muted" th:text="${u.email}"></td>
+                <td class="text-muted" th:text="${u.phone}"></td>
+
+                <td class="text-center">
+                    <span th:if="${u.role == 'ADMIN'}" class="badge bg-danger badge-role shadow-sm"><i class="fas fa-user-shield me-1"></i> Quản trị viên</span>
+                    <span th:if="${u.role == 'USER'}" class="badge bg-primary badge-role shadow-sm"><i class="fas fa-user me-1"></i> Khách hàng</span>
+                </td>
+
+                <td class="text-center">
+                    <div class="btn-group shadow-sm">
+                        <a th:href="@{/admin/users/toggle-role/{id}(id=${u.id})}"
+                           class="btn btn-sm text-white btn-action"
+                           th:classappend="${u.role == 'ADMIN'} ? 'btn-warning' : 'btn-success'"
+                           title="Thay đổi quyền">
+                            <i class="fas" th:classappend="${u.role == 'ADMIN'} ? 'fa-user-minus' : 'fa-user-plus'"></i>
+                            <span th:text="${u.role == 'ADMIN' ? 'Hủy Admin' : 'Cấp Admin'}"></span>
+                        </a>
+
+                        <a th:href="@{/admin/users/delete/{id}(id=${u.id})}"
+                           class="btn btn-sm btn-danger btn-action"
+                           onclick="return confirm('Cảnh báo: Bà có chắc chắn muốn xóa vĩnh viễn tài khoản này không? Mọi dữ liệu của họ sẽ bị mất!');"
+                           title="Xóa tài khoản">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

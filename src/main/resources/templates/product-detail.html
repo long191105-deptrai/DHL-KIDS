@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${p.name} + ' - DHL KIDS'"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root { --accent: #3498db; --success: #2ecc71; --dark: #2c3e50; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; }
+
+        /* HEADER SÀNH ĐIỆU ĐỒNG BỘ */
+        .navbar-brand img { height: 50px; width: 50px; object-fit: cover; border-radius: 12px; }
+        .brand-text {
+            font-family: 'Arial Black', sans-serif; font-size: 1.8rem; font-weight: 900;
+            background: linear-gradient(45deg, var(--accent), var(--success));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        /* CHI TIẾT SẢN PHẨM NHỎ GỌN LẠI */
+        .product-container {
+            background: #fff;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 30px;
+            max-width: 1000px; /* Thu nhỏ chiều ngang tổng thể */
+            margin: 0 auto;
+        }
+        .product-img {
+            width: 100%;
+            max-height: 450px; /* Giới hạn chiều cao ảnh */
+            object-fit: contain; /* Không để ảnh bị vỡ */
+            border-radius: 15px;
+            background: #f8f9fa;
+        }
+        .price-tag { font-size: 2rem; color: #e74c3c; font-weight: 800; }
+
+        /* SIZE PICKER */
+        .size-option { display: none; }
+        .size-label {
+            display: inline-block;
+            padding: 8px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            margin-right: 5px;
+        }
+        .size-option:checked + .size-label {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        footer { background: var(--dark); color: #ecf0f1; padding: 40px 0 20px; margin-top: 60px; border-radius: 40px 40px 0 0; }
+    </style>
+</head>
+<body>
+
+<nav th:replace="~{layout :: header}"></nav>
+
+<div class="container mt-4 mb-5">
+    <div class="product-container">
+        <div class="row g-4">
+            <div class="col-md-5 text-center">
+                <img th:src="${p.image}" class="product-img shadow-sm" th:alt="${p.name}">
+            </div>
+
+            <div class="col-md-7">
+                <nav aria-label="breadcrumb" class="mb-2">
+                    <ol class="breadcrumb small">
+                        <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" th:text="${p.name}"></li>
+                    </ol>
+                </nav>
+
+                <h2 class="fw-bold mb-2" th:text="${p.name}"></h2>
+                <div class="price-tag mb-3" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+
+                <hr class="opacity-25">
+
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-ruler-combined me-2"></i>Chọn kích cỡ:</h6>
+
+                    <div th:if="${p.categoryId == 1 || p.categoryId == 2}">
+                        <input type="radio" name="size" id="s1" class="size-option" checked><label for="s1" class="size-label">S</label>
+                        <input type="radio" name="size" id="s2" class="size-option"><label for="s2" class="size-label">M</label>
+                        <input type="radio" name="size" id="s3" class="size-option"><label for="s3" class="size-label">L</label>
+                        <input type="radio" name="size" id="s4" class="size-option"><label for="s4" class="size-label">XL</label>
+                    </div>
+
+                    <div th:if="${p.categoryId == 3}">
+                        <input type="radio" name="size" id="z1" class="size-option" checked><label for="z1" class="size-label">28</label>
+                        <input type="radio" name="size" id="z2" class="size-option"><label for="z2" class="size-label">30</label>
+                        <input type="radio" name="size" id="z3" class="size-option"><label for="z3" class="size-label">32</label>
+                        <input type="radio" name="size" id="z4" class="size-option"><label for="z4" class="size-label">Freestyle</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold"><i class="fas fa-info-circle me-2"></i>Mô tả:</h6>
+                    <p class="text-muted small" th:text="${p.description != null ? p.description : 'Sản phẩm cao cấp, chất liệu an toàn cho bé.'}"></p>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a th:href="@{/cart/add/{id}(id=${p.id})}" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                        <i class="fas fa-cart-plus me-2"></i> THÊM VÀO GIỎ HÀNG
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container text-center text-md-start">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h6 class="fw-bold mb-3 text-info">LIÊN HỆ DHL KIDS</h6>
+                <p class="small mb-1"><i class="fas fa-map-marker-alt me-2"></i> 123 Fashion St, Quận 1, TP.HCM</p>
+                <p class="small"><i class="fas fa-phone me-2"></i> Hotline: 1900 8888</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <h6 class="fw-bold mb-3 text-info">THEO DÕI CHÚNG TÔI</h6>
+                <div class="d-flex justify-content-center gap-3">
+                    <i class="fab fa-facebook fa-lg"></i>
+                    <i class="fab fa-instagram fa-lg"></i>
+                    <i class="fab fa-tiktok fa-lg"></i>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <h6 class="fw-bold mb-3 text-info">DỊCH VỤ</h6>
+                <p class="small mb-0">Giao hàng hỏa tốc nội thành</p>
+                <p class="small">Bảo hành 12 tháng</p>
+            </div>
+        </div>
+        <hr class="mt-4 opacity-25">
+        <p class="text-center small mb-0 opacity-50">© 2026 DHL KIDS - Nâng niu bước chân bé thơ</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản Lý Đơn Hàng - DHL KIDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+
+        /* SIDEBAR (Đồng bộ với Dashboard) */
+        .sidebar { height: 100vh; background: #2c3e50; color: white; position: fixed; width: 260px; padding-top: 20px; }
+        .sidebar-brand { font-size: 1.8rem; font-weight: 900; color: #3498db; text-align: center; margin-bottom: 30px; letter-spacing: 2px; }
+        .sidebar a { text-decoration: none; color: #ecf0f1; display: block; padding: 15px 25px; font-size: 1.1rem; transition: 0.3s; border-left: 4px solid transparent; }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; border-left: 4px solid #3498db; color: #3498db; }
+        .sidebar a i { width: 30px; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; padding: 30px; }
+        .table-container { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .badge-status { font-size: 0.85rem; padding: 6px 12px; border-radius: 50px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">DHL KIDS</div>
+    <a href="/admin"><i class="fas fa-chart-pie"></i> Bảng điều khiển</a>
+    <a href="/admin/products"><i class="fas fa-tshirt"></i> Quản lý Sản phẩm</a>
+    <a href="/admin/orders" class="active"><i class="fas fa-shopping-cart"></i> Quản lý Đơn hàng</a>
+    <a href="/admin/users"><i class="fas fa-users"></i> Khách hàng</a>
+    <a href="/admin/coupons"><i class="fas fa-ticket-alt"></i> Mã giảm giá</a>
+    <hr class="text-white opacity-25 mx-3">
+    <a href="/" target="_blank"><i class="fas fa-external-link-alt"></i> Xem Website</a>
+    <a href="/admin/logout" class="text-danger"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+</div>
+
+<div class="main-content">
+    <h2 class="fw-bold mb-4 text-dark">Danh Sách Đơn Đặt Hàng</h2>
+
+    <div class="table-container">
+        <div th:if="${#lists.isEmpty(orders)}" class="text-center py-5 text-muted">
+            <i class="fas fa-box-open fa-3x mb-3 opacity-25"></i>
+            <h5>Chưa có đơn hàng nào được đặt.</h5>
+        </div>
+
+        <table th:unless="${#lists.isEmpty(orders)}" class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Số điện thoại</th>
+                <th>Tổng tiền</th>
+                <th>Phương thức</th>
+                <th>Ngày đặt</th>
+                <th>Trạng thái</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${orders}">
+                <td class="fw-bold" th:text="'#DHL-' + ${o.id}"></td>
+                <td th:text="${o.fullName}"></td>
+                <td th:text="${o.phone}"></td>
+                <td class="text-danger fw-bold" th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td th:text="${o.paymentMethod}"></td>
+                <td th:text="${#dates.format(o.orderDate, 'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                    <span class="badge bg-warning text-dark badge-status" th:text="${o.status}"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
